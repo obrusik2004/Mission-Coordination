@@ -122,6 +122,9 @@ def run_demo():
     print(f"Robot : {robot_name} is starting..")
 
     # Timing
+    GOAL_TOL = 0.2                 
+    SAFE_DIST = 1.5
+    KP = 0.5        # P controler gain                      
 
     while not rospy.is_shutdown():
         # Strategy
@@ -129,8 +132,20 @@ def run_demo():
         angle = 0
         distance = float(robot.getDistanceToFlag())
         print(f"{robot_name} distance to flag = ", distance)
+        
 
         # Write here your strategy..
+        sonar = robot.get_sonar()
+        if distance < GOAL_TOL:
+            velocity = 0.0                      # flag reached: stop
+        elif 0.0 < sonar < SAFE_DIST:
+            velocity = 0.0                      # obstacle in front: wait
+        else:
+            velocity = KP * distance            # speed proportional to the distance
+            print(f"Velocity of the robot is {velocity}")
+            if velocity > 2.0:
+                velocity = 2.0                  # limited to the maximum speed
+        angle = 0.0                             # robot is spawned facing its flag
 
         # Finishing by publishing the desired speed.
         # DO NOT TOUCH.
